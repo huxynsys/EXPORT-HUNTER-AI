@@ -2,7 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const extractJson = vi.hoisted(() => vi.fn());
+const saveLead = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/olostep", () => ({ extractJson, searchWeb: vi.fn() }));
+vi.mock("@/lib/db", () => ({ saveLead, saveSearch: vi.fn() }));
 
 import { leadExtractSchema } from "@/lib/schemas";
 import { POST } from "./route";
@@ -20,6 +22,7 @@ const valid = { url: "https://tm-textil.de/en", product: "cotton bed linen", cou
 
 beforeEach(() => {
   extractJson.mockReset();
+  saveLead.mockReset().mockResolvedValue(true);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -52,6 +55,22 @@ describe("POST /api/enrich", () => {
       leadExtractSchema,
       expect.stringContaining("cotton bed linen"),
     );
+  });
+
+  it("saves the lead when a searchId is given, and not otherwise", async () => {
+    extractJson.mockResolvedValue({ company: "X", fit: 50 });
+    const searchId = "6f1c2b8e-2f43-4b6a-9d55-7f2f6a1d3c11";
+    await post({ ...valid, searchId });
+    expect(saveLead).toHaveBeenCalledWith(searchId, expect.objectContaining({ company: "X" }));
+    saveLead.mockClear();
+    await post(valid);
+    expect(saveLead).not.toHaveBeenCalled();
+  });
+
+  it("rejects a searchId that is not a UUID", async () => {
+    const res = await post({ ...valid, searchId: "1; drop table leads" });
+    expect(res.status).toBe(400);
+    expect(extractJson).not.toHaveBeenCalled();
   });
 
   it("rejects a private URL with 400 and does not call Olostep", async () => {

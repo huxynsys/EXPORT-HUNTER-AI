@@ -2,7 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const searchWeb = vi.hoisted(() => vi.fn());
+const saveSearch = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/olostep", () => ({ searchWeb, extractJson: vi.fn() }));
+vi.mock("@/lib/db", () => ({ saveSearch, saveLead: vi.fn() }));
 
 import { POST } from "./route";
 
@@ -19,6 +21,7 @@ const link = (url: string) => ({ url, title: url, description: "" });
 
 beforeEach(() => {
   searchWeb.mockReset();
+  saveSearch.mockReset().mockResolvedValue(true);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -40,6 +43,28 @@ describe("POST /api/search", () => {
       "https://tm-textil.de/en",
       "https://bimatex.de",
     ]);
+  });
+
+  it("saves the search and returns its id", async () => {
+    searchWeb.mockResolvedValue([]);
+    const res = await post({ product: "rice", country: "UAE", company: "Acme" });
+    const json = await res.json();
+    expect(json.searchId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(saveSearch).toHaveBeenCalledWith({
+      id: json.searchId,
+      product: "rice",
+      country: "UAE",
+      company: "Acme",
+      pitch: "",
+    });
+  });
+
+  it("returns a null searchId when saving is off or fails", async () => {
+    searchWeb.mockResolvedValue([]);
+    saveSearch.mockResolvedValue(false);
+    const res = await post({ product: "rice", country: "UAE" });
+    expect(res.status).toBe(200);
+    expect((await res.json()).searchId).toBeNull();
   });
 
   it("still answers when one of the two searches fails", async () => {

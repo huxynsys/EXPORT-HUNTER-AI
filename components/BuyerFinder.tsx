@@ -38,7 +38,10 @@ export function BuyerFinder() {
       text: `Searching the web for ${values.product} buyers in ${values.country}…`,
     });
 
-    const search = await postJson<{ candidates: Candidate[] }>("/api/search", values);
+    const search = await postJson<{ candidates: Candidate[]; searchId: string | null }>(
+      "/api/search",
+      values,
+    );
     if (!current()) return;
     if (!search.ok) {
       setStatus({ tone: "error", text: search.error });
@@ -66,6 +69,7 @@ export function BuyerFinder() {
         product: values.product,
         country: values.country,
         pitch: values.pitch,
+        ...(search.data.searchId ? { searchId: search.data.searchId } : {}),
       });
       if (!current()) return;
       done += 1;

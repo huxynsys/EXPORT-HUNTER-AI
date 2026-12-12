@@ -1,3 +1,4 @@
+import { saveSearch } from "@/lib/db";
 import { logError, readJson } from "@/lib/log";
 import { searchWeb } from "@/lib/olostep";
 import { SearchInput, firstIssue, type Candidate } from "@/lib/schemas";
@@ -22,5 +23,9 @@ export async function POST(request: Request) {
   if (lists.length === 0) {
     return Response.json({ error: "Search service failed, try again" }, { status: 502 });
   }
-  return Response.json({ queries, candidates: filterCandidates(interleave(lists)) });
+  const candidates = filterCandidates(interleave(lists));
+  const id = crypto.randomUUID();
+  const saved = await saveSearch({ id, ...parsed.data });
+  // Only hand out a searchId that exists in the database, so leads can link to it.
+  return Response.json({ queries, candidates, searchId: saved ? id : null });
 }

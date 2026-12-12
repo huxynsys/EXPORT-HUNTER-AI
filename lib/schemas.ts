@@ -22,6 +22,7 @@ export const EnrichInput = z.object({
   product: text(2, 120),
   country: text(2, 60),
   pitch: optionalText(300),
+  searchId: z.uuid().optional(),
 });
 export type EnrichInput = z.infer<typeof EnrichInput>;
 

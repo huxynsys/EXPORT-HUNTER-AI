@@ -1,3 +1,4 @@
+import { saveLead } from "@/lib/db";
 import { buildLeadPrompt, toLead } from "@/lib/enrich";
 import { logError, readJson } from "@/lib/log";
 import { extractJson } from "@/lib/olostep";
@@ -10,7 +11,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });
   }
-  const { url, product, country, pitch } = parsed.data;
+  const { url, product, country, pitch, searchId } = parsed.data;
   try {
     const raw = await extractJson(
       url,
@@ -20,7 +21,9 @@ export async function POST(request: Request) {
     if (!raw) {
       return Response.json({ error: "Could not read site" }, { status: 502 });
     }
-    return Response.json({ lead: toLead(url, raw) });
+    const lead = toLead(url, raw);
+    if (searchId) await saveLead(searchId, lead);
+    return Response.json({ lead });
   } catch (error) {
     logError("enrich", error);
     return Response.json({ error: "Could not read site" }, { status: 502 });

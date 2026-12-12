@@ -63,7 +63,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe("BuyerFinder", () => {
   it("searches, enriches, ranks by fit and marks failed sites", async () => {
     const fetchMock = stubApi({
-      "/api/search": () => Response.json({ candidates }),
+      "/api/search": () =>
+        Response.json({ candidates, searchId: "6f1c2b8e-2f43-4b6a-9d55-7f2f6a1d3c11" }),
       "/api/enrich": enrich,
     });
     render(<BuyerFinder />);
@@ -83,6 +84,7 @@ describe("BuyerFinder", () => {
     expect(JSON.parse(String(enrichCalls[0][1].body))).toMatchObject({
       product: "cotton bed linen",
       country: "Germany",
+      searchId: "6f1c2b8e-2f43-4b6a-9d55-7f2f6a1d3c11",
     });
   });
 
