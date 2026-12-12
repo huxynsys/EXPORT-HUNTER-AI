@@ -72,13 +72,13 @@ Budget: about 4 hours of required tasks (10-15 minutes each), leaving buffer and
   - One real search (for example cotton bed linen, Germany), fix any real-data issues, `npm test` and `npm run build` pass
   - _Requirements: 2, 3, 4_
 
-- [ ] 15. Supabase saving
+- [x] 15. Supabase saving
   - Needs you: create a Supabase project, run supabase/schema.sql, put SUPABASE_URL and SUPABASE_ANON_KEY in .env
   - lib/db.ts (server-only, anon key, insert-only RLS, server-generated ids, no-op without env), save the search in /api/search and leads in /api/enrich. Save failures never break the flow
   - Tests: mocked client called with the right rows, no-op without env, save error ignored
   - _Requirements: 6.1, 6.2_
 
-- [ ] 16. README and repo polish
+- [x] 16. README and repo polish
   - Final Olostep section, screenshots placeholder, env table, MIT license. Check that no secrets are in git history
   - _Requirements: 5.1_
 
@@ -86,11 +86,11 @@ Budget: about 4 hours of required tasks (10-15 minutes each), leaving buffer and
   - Set OLOSTEP_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY in Vercel, deploy, test on desktop and a phone
   - _Requirements: 7.3_
 
-- [ ] 18. Final checkpoint: reviewer agent pass and fixes
+- [x] 18. Final checkpoint: reviewer agent pass and fixes
   - Run the reviewer agent, fix the "must fix" items, run tests and build, then redeploy
   - _Requirements: 5, 7_
 
-- [ ]* 19. Prefill from your website URL
+- [x]* 19. Prefill from your website URL
   - Scrape the exporter site with llmExtract (products, certifications, MOQ) to fill the form. Tests: mocked route and form prefill
   - _Requirements: 1.1_
 
