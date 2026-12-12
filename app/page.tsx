@@ -1,4 +1,5 @@
 import { BuyerFinder } from "@/components/BuyerFinder";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
 const STEPS = [
@@ -25,7 +26,7 @@ const STEPS = [
 export default function Home() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader current="home" />
       <main id="finder" className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-16 sm:px-6">
         <section className="pt-8 pb-8 sm:pt-14">
           <h1 className="max-w-3xl text-4xl leading-[1.05] font-medium tracking-[-0.02em] sm:text-[56px]">
@@ -66,9 +67,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="mx-auto w-full max-w-[1200px] px-4 pb-8 text-sm text-muted sm:px-6">
-        Built with Olostep for the Agents at Work hackathon.
-      </footer>
+      <SiteFooter />
     </>
   );
 }

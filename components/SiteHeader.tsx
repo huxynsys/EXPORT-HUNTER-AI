@@ -1,6 +1,14 @@
 import Link from "next/link";
 
-export function SiteHeader() {
+type Page = "home" | "about";
+
+const NAV: Array<{ href: string; label: string; page?: Page }> = [
+  { href: "/#finder", label: "Find buyers", page: "home" },
+  { href: "/#how", label: "How it works" },
+  { href: "/about", label: "About", page: "about" },
+];
+
+export function SiteHeader({ current = "home" }: { current?: Page }) {
   return (
     <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
       <Link
@@ -19,19 +27,21 @@ export function SiteHeader() {
         aria-label="Main"
         className="hidden items-center gap-1 rounded-full border border-line bg-surface p-1 sm:flex"
       >
-        <a
-          href="#finder"
-          aria-current="page"
-          className="rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-white"
-        >
-          Find buyers
-        </a>
-        <a
-          href="#how"
-          className="rounded-full px-4 py-1.5 text-sm font-medium text-ink hover:bg-bg"
-        >
-          How it works
-        </a>
+        {NAV.map((item) => {
+          const active = item.page === current;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                active ? "bg-ink text-white" : "text-ink hover:bg-bg"
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
       </nav>
       <a
         href="https://www.olostep.com"
