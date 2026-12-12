@@ -37,7 +37,7 @@ export function SiteHeader() {
         href="https://www.olostep.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-full bg-accent-strong px-4 py-2 text-sm font-medium text-white hover:bg-ink"
+        className="rounded-full bg-accent-strong px-4 py-2.5 text-sm font-medium text-white hover:bg-ink"
       >
         Powered by Olostep
       </a>
