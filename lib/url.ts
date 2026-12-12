@@ -14,7 +14,8 @@ export function isPublicHttpUrl(value: string): boolean {
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   if (url.username || url.password) return false;
-  const host = url.hostname.toLowerCase();
+  // Strip trailing dots so "localhost." and "intranet." can't slip past the checks.
+  const host = url.hostname.toLowerCase().replace(/\.+$/, "");
   if (host === "localhost" || host.endsWith(".localhost")) return false;
   if (IPV4.test(host) || host.startsWith("[") || host.includes(":")) return false;
   if (!host.includes(".")) return false;
