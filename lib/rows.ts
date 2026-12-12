@@ -32,6 +32,22 @@ export function sortRows(rows: Row[]): Row[] {
     .map(({ row }) => row);
 }
 
+export const MIN_FIT = 30;
+
+/** A scored lead counts as a likely buyer unless Olostep said it is not one or the fit is low. */
+export function isLikelyBuyer(row: Row): boolean {
+  return row.state === "ok" && row.lead.isBuyer !== false && row.lead.fitScore >= MIN_FIT;
+}
+
+/** Split sorted rows into the main list (likely buyers and pending) and other results. */
+export function splitRows(rows: Row[]): { main: Row[]; other: Row[] } {
+  const sorted = sortRows(rows);
+  return {
+    main: sorted.filter((r) => r.state === "pending" || isLikelyBuyer(r)),
+    other: sorted.filter((r) => r.state !== "pending" && !isLikelyBuyer(r)),
+  };
+}
+
 export function updateRow(rows: Row[], url: string, next: Row): Row[] {
   return rows.map((r) => (r.url === url ? next : r));
 }

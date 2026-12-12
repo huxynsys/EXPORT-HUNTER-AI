@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { pendingRows, sortRows, updateRow, type Row } from "./rows";
+import { pendingRows, sortRows, splitRows, updateRow, type Row } from "./rows";
 import type { Lead } from "./schemas";
 
 const lead = (url: string, fitScore: number): Lead => ({
@@ -16,11 +16,11 @@ const lead = (url: string, fitScore: number): Lead => ({
   fitScore,
   whyFit: null,
 });
-const ok = (url: string, score: number): Row => ({
+const ok = (url: string, score: number, patch: Partial<Lead> = {}): Row => ({
   state: "ok",
   url,
   title: url,
-  lead: lead(url, score),
+  lead: { ...lead(url, score), ...patch },
 });
 
 describe("pendingRows", () => {
@@ -51,6 +51,23 @@ describe("sortRows", () => {
     const copy = [...rows];
     expect(sortRows(rows).map((r) => r.url)).toEqual(["a", "b"]);
     expect(rows).toEqual(copy);
+  });
+});
+
+describe("splitRows", () => {
+  it("keeps likely buyers and pending in main, moves low fit, non-buyers and errors to other", () => {
+    const notBuyer = ok("dir", 80, { isBuyer: false });
+    const unknownBuyer = ok("unk", 50, { isBuyer: null });
+    const { main, other } = splitRows([
+      ok("low", 29),
+      ok("edge", 30),
+      notBuyer,
+      unknownBuyer,
+      { state: "pending", url: "p", title: "p" },
+      { state: "error", url: "e", title: "e", error: "x" },
+    ]);
+    expect(main.map((r) => r.url)).toEqual(["unk", "edge", "p"]);
+    expect(other.map((r) => r.url)).toEqual(["dir", "low", "e"]);
   });
 });
 

@@ -69,12 +69,14 @@ describe("BuyerFinder", () => {
     render(<BuyerFinder />);
     await search();
 
-    expect(await screen.findByText(/Found 2 buyers, ranked by fit/)).toBeInTheDocument();
+    expect(await screen.findByText(/Found 2 likely buyers, ranked by fit/)).toBeInTheDocument();
     const list = screen.getByRole("list", { name: "Buyers ranked by fit" });
     const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent("High GmbH");
     expect(items[1]).toHaveTextContent("Low GmbH");
-    expect(items[2]).toHaveTextContent("Could not read site");
+    const other = screen.getByRole("list", { name: "Other results", hidden: true });
+    expect(other).toHaveTextContent("Could not read site");
 
     const enrichCalls = fetchMock.mock.calls.filter(([p]) => p === "/api/enrich");
     expect(enrichCalls).toHaveLength(3);
@@ -93,7 +95,7 @@ describe("BuyerFinder", () => {
     });
     render(<BuyerFinder />);
     await search();
-    await screen.findByText(/Found 2 buyers/);
+    await screen.findByText(/Found 2 likely buyers/);
 
     const items = within(screen.getByRole("list", { name: "Buyers ranked by fit" })).getAllByRole(
       "listitem",
@@ -127,7 +129,7 @@ describe("BuyerFinder", () => {
     });
     render(<BuyerFinder />);
     await search();
-    await screen.findByText(/Found 2 buyers/);
+    await screen.findByText(/Found 2 likely buyers/);
     const aside = screen.getByRole("complementary");
     expect(aside).toHaveTextContent("Pick a buyer");
     await userEvent.click(screen.getAllByRole("button", { name: "Draft email" })[0]);
@@ -143,6 +145,19 @@ describe("BuyerFinder", () => {
     expect(await screen.findByText(/No buyer sites found/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
+  it("moves non-buyers out of the main list and says so", async () => {
+    stubApi({
+      "/api/search": () => Response.json({ candidates: [candidates[0]] }),
+      "/api/enrich": () =>
+        Response.json({ lead: { ...lead("https://low.de", "Directory Ltd", 80), isBuyer: false } }),
+    });
+    render(<BuyerFinder />);
+    await search();
+    expect(await screen.findByText(/No strong buyers found/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Buyers ranked by fit" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Other results \(1\)/)).toBeInTheDocument();
   });
 
   it("shows the server error when search fails", async () => {

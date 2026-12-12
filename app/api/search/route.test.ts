@@ -15,28 +15,40 @@ const post = (body: unknown) =>
     }),
   );
 
+const link = (url: string) => ({ url, title: url, description: "" });
+
 beforeEach(() => {
   searchWeb.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("POST /api/search", () => {
-  it("returns filtered candidates for a valid search", async () => {
-    searchWeb.mockResolvedValue([
-      { url: "https://tm-textil.de/en", title: "T.M. Textil", description: "" },
-      { url: "https://www.tm-textil.de/shop", title: "dup", description: "" },
-      { url: "https://www.youtube.com/x", title: "video", description: "" },
-    ]);
+  it("runs both queries, merges, dedupes and filters candidates", async () => {
+    searchWeb
+      .mockResolvedValueOnce([link("https://tm-textil.de/en"), link("https://www.youtube.com/x")])
+      .mockResolvedValueOnce([link("https://www.tm-textil.de/shop"), link("https://bimatex.de")]);
     const res = await post({ product: "cotton bed linen", country: "Germany" });
     expect(res.status).toBe(200);
-    const json = await res.json();
+    expect(searchWeb).toHaveBeenCalledTimes(2);
     expect(searchWeb).toHaveBeenCalledWith(
-      "cotton bed linen importers wholesalers distributors in Germany",
-      15,
+      "cotton bed linen importers distributors in Germany",
+      10,
     );
-    expect(json.candidates).toEqual([
-      { url: "https://tm-textil.de/en", title: "T.M. Textil", description: "" },
+    expect(searchWeb).toHaveBeenCalledWith("cotton bed linen wholesale company Germany", 10);
+    const json = await res.json();
+    expect(json.candidates.map((c: { url: string }) => c.url)).toEqual([
+      "https://tm-textil.de/en",
+      "https://bimatex.de",
     ]);
+  });
+
+  it("still answers when one of the two searches fails", async () => {
+    searchWeb
+      .mockRejectedValueOnce(new Error("timeout"))
+      .mockResolvedValueOnce([link("https://buyer.ae")]);
+    const res = await post({ product: "rice", country: "UAE" });
+    expect(res.status).toBe(200);
+    expect((await res.json()).candidates).toHaveLength(1);
   });
 
   it("returns an empty list when Olostep finds nothing", async () => {
@@ -58,7 +70,7 @@ describe("POST /api/search", () => {
     expect(res.status).toBe(400);
   });
 
-  it("returns 502 with a safe message when Olostep fails", async () => {
+  it("returns 502 with a safe message when every search fails", async () => {
     searchWeb.mockRejectedValue(new Error("upstream exploded with secret details"));
     const res = await post({ product: "rice", country: "UAE" });
     expect(res.status).toBe(502);

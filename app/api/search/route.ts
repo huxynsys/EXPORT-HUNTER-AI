@@ -1,7 +1,7 @@
 import { logError, readJson } from "@/lib/log";
 import { searchWeb } from "@/lib/olostep";
-import { SearchInput, firstIssue } from "@/lib/schemas";
-import { SEARCH_LIMIT, buildSearchQuery, filterCandidates } from "@/lib/search";
+import { SearchInput, firstIssue, type Candidate } from "@/lib/schemas";
+import { SEARCH_LIMIT, buildSearchQueries, filterCandidates, interleave } from "@/lib/search";
 
 export const maxDuration = 60;
 
@@ -11,12 +11,16 @@ export async function POST(request: Request) {
     return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });
   }
   const { product, country } = parsed.data;
-  const query = buildSearchQuery(product, country);
-  try {
-    const links = await searchWeb(query, SEARCH_LIMIT);
-    return Response.json({ query, candidates: filterCandidates(links) });
-  } catch (error) {
-    logError("search", error);
+  const queries = buildSearchQueries(product, country);
+
+  const results = await Promise.allSettled(queries.map((q) => searchWeb(q, SEARCH_LIMIT)));
+  const lists: Candidate[][] = [];
+  for (const r of results) {
+    if (r.status === "fulfilled") lists.push(r.value);
+    else logError("search", r.reason);
+  }
+  if (lists.length === 0) {
     return Response.json({ error: "Search service failed, try again" }, { status: 502 });
   }
+  return Response.json({ queries, candidates: filterCandidates(interleave(lists)) });
 }

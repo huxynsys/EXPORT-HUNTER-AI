@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { postJson } from "@/lib/api";
-import { pendingRows, sortRows, updateRow, type Row } from "@/lib/rows";
+import { isLikelyBuyer, pendingRows, splitRows, updateRow, type Row } from "@/lib/rows";
 import { runPool } from "@/lib/runPool";
 import type { Candidate, EmailDraft, Lead } from "@/lib/schemas";
 import { useIsDesktop } from "@/lib/useIsDesktop";
@@ -69,16 +69,11 @@ export function BuyerFinder() {
       });
       if (!current()) return;
       done += 1;
-      if (res.ok) found += 1;
-      setRows((prev) =>
-        updateRow(
-          prev,
-          c.url,
-          res.ok
-            ? { state: "ok", url: c.url, title: c.title, lead: res.data.lead }
-            : { state: "error", url: c.url, title: c.title, error: res.error },
-        ),
-      );
+      const next: Row = res.ok
+        ? { state: "ok", url: c.url, title: c.title, lead: res.data.lead }
+        : { state: "error", url: c.url, title: c.title, error: res.error };
+      if (isLikelyBuyer(next)) found += 1;
+      setRows((prev) => updateRow(prev, c.url, next));
       setStatus({ tone: "working", text: `Reading ${done} of ${candidates.length} buyer sites…` });
     });
 
@@ -87,9 +82,12 @@ export function BuyerFinder() {
       found > 0
         ? {
             tone: "done",
-            text: `Found ${found} buyers, ranked by fit. Pick one to draft an email.`,
+            text: `Found ${found} likely buyers, ranked by fit. Pick one to draft an email.`,
           }
-        : { tone: "error", text: "Could not read any buyer sites. Try again." },
+        : {
+            tone: "error",
+            text: "No strong buyers found. Check other results below or try a broader product name.",
+          },
     );
     setRunning(false);
   }, []);
@@ -124,8 +122,8 @@ export function BuyerFinder() {
     if (!existing || existing.state === "error") void draftEmail(row);
   };
 
-  const sorted = sortRows(rows);
-  const selected = sorted.find(
+  const { main, other } = splitRows(rows);
+  const selected = rows.find(
     (r): r is Extract<Row, { state: "ok" }> => r.url === selectedUrl && r.state === "ok",
   );
 
@@ -136,6 +134,13 @@ export function BuyerFinder() {
       email={emails[selected.url]}
       onRetry={() => void draftEmail(selected)}
     />
+  );
+
+  const renderRow = (row: Row) => (
+    <li key={row.url} className="space-y-4">
+      <BuyerCard row={row} selected={row.url === selectedUrl} onSelect={select} />
+      {!isDesktop && row.url === selectedUrl && panel}
+    </li>
   );
 
   return (
@@ -153,16 +158,25 @@ export function BuyerFinder() {
         </button>
       )}
 
-      {sorted.length > 0 && (
+      {rows.length > 0 && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start">
-          <ol aria-label="Buyers ranked by fit" className="space-y-4">
-            {sorted.map((row) => (
-              <li key={row.url} className="space-y-4">
-                <BuyerCard row={row} selected={row.url === selectedUrl} onSelect={select} />
-                {!isDesktop && row.url === selectedUrl && panel}
-              </li>
-            ))}
-          </ol>
+          <div className="space-y-6">
+            {main.length > 0 && (
+              <ol aria-label="Buyers ranked by fit" className="space-y-4">
+                {main.map(renderRow)}
+              </ol>
+            )}
+            {other.length > 0 && (
+              <details className="rounded-3xl border border-line bg-surface/60 p-5">
+                <summary className="cursor-pointer text-sm font-medium text-ink">
+                  Other results ({other.length}): directories, low fit or unreadable sites
+                </summary>
+                <ol aria-label="Other results" className="mt-4 space-y-4">
+                  {other.map(renderRow)}
+                </ol>
+              </details>
+            )}
+          </div>
           {isDesktop && (
             <aside className="lg:sticky lg:top-6">
               {panel || (

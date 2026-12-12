@@ -1,11 +1,11 @@
 import type { Candidate } from "./schemas";
 import { hostKey, isPublicHttpUrl } from "./url";
 
-export const MAX_CANDIDATES = 8;
-/** Ask Olostep for more links than we keep, because filtering drops some. */
-export const SEARCH_LIMIT = 15;
+export const MAX_CANDIDATES = 10;
+/** Links requested per query. Filtering and dedupe drop some, so ask for more than we keep. */
+export const SEARCH_LIMIT = 10;
 
-// Sites that are not buyers themselves: social, video, encyclopedias, Q&A, retail marketplaces.
+// Sites that are never buyers: social, video, encyclopedias, Q&A, marketplaces, trade statistics.
 const BLOCKED_HOSTS = [
   "facebook.com",
   "instagram.com",
@@ -24,10 +24,32 @@ const BLOCKED_HOSTS = [
   "ebay.com",
   "alibaba.com",
   "aliexpress.com",
+  "indiamart.com",
+  "fibre2fashion.com",
+  "merkandi.com",
+  "oec.world",
+  "worldbank.org",
+  "volza.com",
+  "trademap.org",
+  "statista.com",
+  "tradingeconomics.com",
 ];
 
-export function buildSearchQuery(product: string, country: string): string {
-  return `${product.trim()} importers wholesalers distributors in ${country.trim()}`;
+/** Two phrasings run in parallel: live tests showed they surface different real buyers. */
+export function buildSearchQueries(product: string, country: string): string[] {
+  const p = product.trim();
+  const c = country.trim();
+  return [`${p} importers distributors in ${c}`, `${p} wholesale company ${c}`];
+}
+
+/** Merge result lists round-robin so each query contributes its best links first. */
+export function interleave<T>(lists: T[][]): T[] {
+  const out: T[] = [];
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < longest; i++) {
+    for (const list of lists) if (i < list.length) out.push(list[i]);
+  }
+  return out;
 }
 
 function isBlocked(host: string): boolean {
