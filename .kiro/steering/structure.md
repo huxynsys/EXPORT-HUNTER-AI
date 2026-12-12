@@ -10,12 +10,13 @@ app/
   api/search/route.ts                 POST: Olostep Search -> candidate buyer sites
   api/enrich/route.ts                 POST: Olostep Scrape + LLM extract -> one scored lead
   api/email/route.ts                  POST: Olostep Scrape + LLM extract -> outreach email
+  api/profile/route.ts                POST: Olostep Scrape + LLM extract -> exporter profile
 components/                           client UI (SearchForm, BuyerCard, BuyerList, EmailPanel)
 lib/                                  server and shared logic
   olostep.ts                          the only place that creates the Olostep client (server-only)
-  db.ts                               the only place that creates the Supabase client (server-only)
+  db.ts                               the only place that creates the Supabase client (server-only, anon key, insert-only)
   schemas.ts                          zod input schemas and Olostep JSON schemas
-  search.ts, enrich.ts, email.ts      pure logic: build queries, prompts, normalise results
+  search.ts, enrich.ts, email.ts, profile.ts  pure logic: queries, prompts, normalise results
 supabase/schema.sql                   tables, run once in the Supabase SQL editor
 scripts/verify-olostep.mjs            live smoke test for the API key
 ```

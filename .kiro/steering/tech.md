@@ -13,9 +13,11 @@ inclusion: always
 Reason: one Next.js app keeps UI and server code together, and the key stays on the server.
 
 ## How we use Olostep (verified with live calls on Dec 13)
-- Find candidates: `client.searches.create({ query, limit })` returns `links[]` (url, title, description). About 12s.
+- Find candidates: two `client.searches.create({ query, limit: 10 })` calls in parallel return `links[]` (url, title, description). About 3-4s.
 - Enrich and score a buyer: `client.scrapes.create({ url, formats: ['json'], llmExtract: { schema, prompt } })`. Parse `json_content`, which is a JSON string. About 7s.
-- Draft email: the same scrape call on the buyer page with an email schema. About 7s.
+- Draft email: the same scrape call on the buyer page with an email schema. About 6-10s.
+- Prefill: the same scrape call on the exporter's own site (`/api/profile`). About 14s.
+- SDK client: 25s timeout and 1 retry, so every route finishes under maxDuration 60.
 - We do NOT use Answers for discovery: a live test took 35s and returned unnamed leads. Reason: Search plus Scrapes gave real companies with contacts, faster.
 - If `size_exceeded` is true, read the `*_hosted_url` fields instead. Never invent fields; check the SDK types in node_modules/olostep/dist.
 
@@ -30,4 +32,4 @@ UI kits (shadcn, MUI, Chakra), state libraries (Redux, Zustand), ORMs (Prisma, D
 - Live Olostep check: `npm run verify:olostep` (uses credits; run sparingly)
 
 ## Hosting
-Vercel. Each API route sets `export const maxDuration = 60`; the Hobby plan allows up to 300s. Set env vars in the Vercel dashboard, never in code.
+Vercel. Each API route sets `export const maxDuration = 60`; the Hobby plan allows up to 300s. Set OLOSTEP_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY in the Vercel dashboard, never in code.
