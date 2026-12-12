@@ -7,15 +7,24 @@
 secrets/
 credentials*
 
-# Dependencies and build output
+# Dependencies
 node_modules/
+.pnp
+.pnp.*
+
+# Next.js and build output
 .next/
 out/
 dist/
 build/
 coverage/
 *.tsbuildinfo
+next-env.d.ts
 .vercel/
+
+# Debug and OS
+npm-debug.log*
+.DS_Store
 
 # Python
 .venv/
