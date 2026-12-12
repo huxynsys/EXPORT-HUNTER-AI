@@ -38,10 +38,7 @@ describe("About page", () => {
     expect(within(nav).getByRole("link", { name: "Find buyers" })).not.toHaveAttribute(
       "aria-current",
     );
-    expect(screen.getByRole("link", { name: "Find buyers now" })).toHaveAttribute(
-      "href",
-      "/#finder",
-    );
+    expect(screen.getByRole("link", { name: "Find buyers now" })).toHaveAttribute("href", "/");
     const repo = screen.getByRole("link", { name: "View the code on GitHub" });
     expect(repo).toHaveAttribute("href", "https://github.com/huxynsys/EXPORT-HUNTER-AI");
     expect(repo).toHaveAttribute("rel", "noopener noreferrer");

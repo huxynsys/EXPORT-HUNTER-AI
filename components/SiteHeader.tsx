@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-type Page = "home" | "about";
+type Page = "home" | "how" | "about";
 
 const NAV: Array<{ href: string; label: string; page?: Page }> = [
-  { href: "/#finder", label: "Find buyers", page: "home" },
-  { href: "/#how", label: "How it works" },
+  { href: "/", label: "Find buyers", page: "home" },
+  { href: "/how-it-works", label: "How it works", page: "how" },
   { href: "/about", label: "About", page: "about" },
 ];
 

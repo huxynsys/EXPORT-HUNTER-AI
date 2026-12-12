@@ -159,7 +159,7 @@ export default function AboutPage() {
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/#finder"
+              href="/"
               className="flex h-11 items-center rounded-full bg-accent-strong px-6 font-medium text-white hover:bg-ink"
             >
               Find buyers now
