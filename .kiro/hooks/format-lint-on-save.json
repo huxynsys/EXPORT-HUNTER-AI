@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Format and lint on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the project's format and lint-fix npm scripts when a source file is saved. Skips quietly until those scripts exist.",
+      "matcher": "\\.(ts|tsx|js|jsx|mjs|css)$",
+      "action": {
+        "type": "command",
+        "command": "npm run format --if-present --silent; npm run lint:fix --if-present --silent; exit 0",
+        "timeout": 60
+      }
+    }
+  ]
+}

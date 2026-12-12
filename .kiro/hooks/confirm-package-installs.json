@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Confirm package installs",
+      "trigger": "PreToolUse",
+      "description": "Prompts for confirmation before any npm, pnpm, yarn, pip, uv or poetry install, so package names get checked first.",
+      "matcher": "bash|shell|execute",
+      "action": {
+        "type": "command",
+        "command": "input=$(cat); if echo \"$input\" | grep -Eq \"(npm|pnpm|yarn|pip3?|poetry)[[:space:]]+(install|i|add)([^a-zA-Z0-9_-]|\\$)|uv[[:space:]]+(add|pip[[:space:]]+install)\"; then echo '{\"hookSpecificOutput\":{\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Package install detected. Check that every package exists and is widely used (npm view <pkg>, pip index versions <pkg>) before approving.\"}}'; fi; exit 0",
+        "timeout": 10
+      }
+    }
+  ]
+}

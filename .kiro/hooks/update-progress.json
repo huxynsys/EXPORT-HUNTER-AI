@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Progress and commit on stop",
+      "trigger": "Stop",
+      "description": "Only when files changed this turn: update PROGRESS.md and commit verified, meaningful work. Otherwise does nothing.",
+      "action": {
+        "type": "agent",
+        "prompt": "Check: did you create, edit or delete any project file in this turn? If not, do nothing and do not mention this hook.\nIf you did:\n1. Update PROGRESS.md in the project root (create it if missing) in under 15 lines with three sections: Works, In progress, Broken. Use only what you verified.\n2. Commit only if the change is a verified, working unit (a feature, fix, test, config or docs change that runs). Do not commit broken or half-done work; list it under In progress instead. If the work was already committed by the task hook and only PROGRESS.md changed, fold PROGRESS.md into the next meaningful commit instead of committing it alone.\n3. To commit: stage only the files you changed, by path (never `git add -A`). Run `git diff --cached --name-only` and abort if it lists .env, .env.*, *.pem, *.key, secrets/ or credentials* (except .env.example). Message: Conventional Commits `type(scope): summary` under 72 chars, with a 1-2 line body saying why.\n4. Never push, amend, rebase, reset or force anything without asking.\nReport the commit hash and message in one line, or say why you did not commit."
+      }
+    }
+  ]
+}

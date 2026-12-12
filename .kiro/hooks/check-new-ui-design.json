@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check new UI against design.md",
+      "trigger": "PostFileCreate",
+      "description": "When a new component or page file is created, check it against the design steering file.",
+      "matcher": "(app|components)/[^.]*\\.(tsx|jsx)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new UI file was just created. Check it against .kiro/steering/design.md (colours, Space Grotesk font, pill buttons, rounded cards, spacing, accessibility, responsive on mobile and desktop). If design.md does not exist yet, say so and skip. Fix any mismatch in the new file only."
+      }
+    }
+  ]
+}

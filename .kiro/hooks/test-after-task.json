@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test and commit after each task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task, run the tests if code changed, fix failures, then commit the task as one meaningful commit.",
+      "action": {
+        "type": "agent",
+        "prompt": "A task just finished.\n1. If the task changed no code (only docs or markdown), skip tests and go to step 3.\n2. Run `npm test`. If a test fails, fix the cause (not the test, unless the test is wrong) and rerun until it passes. If it fails twice on the same problem, stop and follow the two-options rule in vibe-rules.md. Do not commit failing code. If no real test script exists yet, say so in one line.\n3. Commit the task: stage only the files this task changed, by path (never `git add -A`). Run `git diff --cached --name-only` and abort if it lists .env, .env.*, *.pem, *.key, secrets/ or credentials* (except .env.example). Message: Conventional Commits `type(scope): summary` under 72 chars, with a 1-2 line body saying why. Types: feat, fix, test, chore, docs, style, refactor.\n4. Never push, amend, rebase, reset or force anything without asking.\nReport in one line: test command and result, and the commit hash and message."
+      }
+    }
+  ]
+}
