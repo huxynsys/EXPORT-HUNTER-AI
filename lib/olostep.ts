@@ -3,6 +3,9 @@ import Olostep from "olostep";
 import { parseJsonContent } from "./json";
 import type { Candidate } from "./schemas";
 
+// 25s per attempt and one retry keeps every call under the 60s maxDuration of our routes.
+export const OLOSTEP_TIMEOUT_MS = 25_000;
+
 let client: Olostep | null = null;
 
 function getClient(): Olostep {
@@ -11,7 +14,7 @@ function getClient(): Olostep {
   if (!apiKey) throw new Error("OLOSTEP_API_KEY is not set");
   client = new Olostep({
     apiKey,
-    timeoutMs: 55_000,
+    timeoutMs: OLOSTEP_TIMEOUT_MS,
     retry: { maxRetries: 1, initialDelayMs: 800 },
   });
   return client;

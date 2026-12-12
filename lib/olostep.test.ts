@@ -42,7 +42,13 @@ describe("searchWeb", () => {
     const { searchWeb } = await load();
     const out = await searchWeb("linen importers", 15);
     expect(mocks.searchCreate).toHaveBeenCalledWith({ query: "linen importers", limit: 15 });
-    expect(mocks.ctor).toHaveBeenCalledWith(expect.objectContaining({ apiKey: "test-key" }));
+    expect(mocks.ctor).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiKey: "test-key",
+        timeoutMs: 25_000,
+        retry: { maxRetries: 1, initialDelayMs: 800 },
+      }),
+    );
     expect(out).toEqual([
       { url: "https://a.com", title: "A", description: "d" },
       { url: "https://b.com", title: "", description: "" },
