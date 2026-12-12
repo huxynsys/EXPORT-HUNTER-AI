@@ -1,5 +1,6 @@
 import { saveSearch } from "@/lib/db";
 import { logError, readJson } from "@/lib/log";
+import { allow, tooMany } from "@/lib/rateLimit";
 import { searchWeb } from "@/lib/olostep";
 import { SearchInput, firstIssue, type Candidate } from "@/lib/schemas";
 import { SEARCH_LIMIT, buildSearchQueries, filterCandidates, interleave } from "@/lib/search";
@@ -7,6 +8,7 @@ import { SEARCH_LIMIT, buildSearchQueries, filterCandidates, interleave } from "
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  if (!allow("search", request)) return tooMany();
   const parsed = SearchInput.safeParse(await readJson(request));
   if (!parsed.success) {
     return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });

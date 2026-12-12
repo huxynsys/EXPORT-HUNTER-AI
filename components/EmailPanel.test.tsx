@@ -77,6 +77,21 @@ describe("EmailPanel", () => {
     expect(await screen.findByText("Copy failed, select the text")).toBeInTheDocument();
   });
 
+  it("renders repeated hooks without key collisions", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const dup = { ...draft, hooks: ["Same", "Same"] };
+    render(
+      <EmailPanel
+        buyerName="T.M."
+        buyerEmail={null}
+        email={{ state: "ready", draft: dup }}
+        onRetry={() => {}}
+      />,
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(spy.mock.calls.flat().join(" ")).not.toMatch(/same key/i);
+  });
+
   it("offers a mailto link when the buyer email is known", () => {
     render(
       <EmailPanel

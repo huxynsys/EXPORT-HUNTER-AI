@@ -35,11 +35,12 @@ export function SiteHeader() {
       </nav>
       <a
         href="https://www.olostep.com"
+        aria-label="Powered by Olostep"
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-full bg-accent-strong px-4 py-2.5 text-sm font-medium text-white hover:bg-ink"
+        className="rounded-full bg-accent-strong px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white hover:bg-ink"
       >
-        Powered by Olostep
+        <span className="hidden sm:inline">Powered by </span>Olostep
       </a>
     </header>
   );

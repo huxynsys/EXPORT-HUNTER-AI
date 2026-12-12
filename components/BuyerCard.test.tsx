@@ -67,6 +67,16 @@ describe("BuyerCard", () => {
     expect(screen.getByRole("article")).toHaveClass("bg-ink");
   });
 
+  it("falls back to the hostname when company and title are empty", () => {
+    const row: Row = {
+      ...okRow,
+      title: "",
+      lead: { ...(okRow as Extract<Row, { state: "ok" }>).lead, company: "" },
+    } as Row;
+    render(<BuyerCard row={row} selected={false} onSelect={() => {}} />);
+    expect(screen.getByRole("heading", { name: "tm-textil.de" })).toBeInTheDocument();
+  });
+
   it("renders a pending card", () => {
     render(
       <BuyerCard

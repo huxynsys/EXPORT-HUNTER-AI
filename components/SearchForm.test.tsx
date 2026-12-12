@@ -90,6 +90,18 @@ describe("SearchForm", () => {
     vi.unstubAllGlobals();
   });
 
+  it("does not start a second site read while one is running", async () => {
+    let resolve: (r: Response) => void = () => {};
+    const fetchMock = vi.fn(() => new Promise<Response>((r) => (resolve = r)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SearchForm onSubmit={() => {}} />);
+    await userEvent.type(screen.getByLabelText(/Your website/), "a.com{Enter}{Enter}");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    resolve(Response.json({ profile: { company: "A", product: "B", pitch: "" } }));
+    expect(await screen.findByText(/Filled from your site/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   it("rejects a non-public website without calling the API", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

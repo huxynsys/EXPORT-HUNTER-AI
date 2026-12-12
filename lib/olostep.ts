@@ -46,7 +46,7 @@ export async function extractJson(
   });
   let content: unknown = scrape.json_content;
   if (scrape.size_exceeded && scrape.json_hosted_url) {
-    const res = await fetch(scrape.json_hosted_url, { signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(scrape.json_hosted_url, { signal: AbortSignal.timeout(5_000) });
     content = res.ok ? await res.text() : null;
   }
   return parseJsonContent(content);

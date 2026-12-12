@@ -1,12 +1,14 @@
 import { saveLead } from "@/lib/db";
 import { buildLeadPrompt, toLead } from "@/lib/enrich";
 import { logError, readJson } from "@/lib/log";
+import { allow, tooMany } from "@/lib/rateLimit";
 import { extractJson } from "@/lib/olostep";
 import { EnrichInput, firstIssue, leadExtractSchema } from "@/lib/schemas";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  if (!allow("enrich", request)) return tooMany();
   const parsed = EnrichInput.safeParse(await readJson(request));
   if (!parsed.success) {
     return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });

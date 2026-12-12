@@ -61,7 +61,7 @@ export function BuyerCard({
   }
 
   const { lead } = row;
-  const name = lead.company ?? row.title ?? host;
+  const name = lead.company || row.title || host;
   const place = [lead.city, lead.country].filter(Boolean).join(", ") || NOT_LISTED;
   const sub = selected ? "text-ink-soft" : "text-muted";
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { logError, readJson } from "@/lib/log";
+import { allow, tooMany } from "@/lib/rateLimit";
 import { extractJson } from "@/lib/olostep";
 import { buildProfilePrompt, profileExtractSchema, toProfile } from "@/lib/profile";
 import { firstIssue } from "@/lib/schemas";
@@ -12,6 +13,7 @@ const ProfileInput = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!allow("profile", request)) return tooMany();
   const parsed = ProfileInput.safeParse(await readJson(request));
   if (!parsed.success) {
     return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });

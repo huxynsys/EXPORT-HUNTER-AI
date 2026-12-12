@@ -6,6 +6,7 @@ const saveSearch = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/olostep", () => ({ searchWeb, extractJson: vi.fn() }));
 vi.mock("@/lib/db", () => ({ saveSearch, saveLead: vi.fn() }));
 
+import { resetRateLimits } from "@/lib/rateLimit";
 import { POST } from "./route";
 
 const post = (body: unknown) =>
@@ -20,6 +21,7 @@ const post = (body: unknown) =>
 const link = (url: string) => ({ url, title: url, description: "" });
 
 beforeEach(() => {
+  resetRateLimits();
   searchWeb.mockReset();
   saveSearch.mockReset().mockResolvedValue(true);
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -88,6 +90,15 @@ describe("POST /api/search", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error).toMatch(/product/);
     expect(searchWeb).not.toHaveBeenCalled();
+  });
+
+  it("returns 429 after too many searches from one IP", async () => {
+    searchWeb.mockResolvedValue([]);
+    for (let i = 0; i < 8; i++)
+      expect((await post({ product: "rice", country: "UAE" })).status).toBe(200);
+    const res = await post({ product: "rice", country: "UAE" });
+    expect(res.status).toBe(429);
+    expect(searchWeb).toHaveBeenCalledTimes(16);
   });
 
   it("rejects malformed JSON with 400", async () => {

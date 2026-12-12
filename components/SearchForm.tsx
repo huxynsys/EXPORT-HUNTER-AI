@@ -40,6 +40,7 @@ export function SearchForm({
   });
 
   async function readSite() {
+    if (disabled || site.state === "reading") return;
     const url = normaliseWebsite(website);
     if (!isPublicHttpUrl(url)) {
       setSite({ state: "error", text: "Enter a public website, for example lahorelinen.com" });

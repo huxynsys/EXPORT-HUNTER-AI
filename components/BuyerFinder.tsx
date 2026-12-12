@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { postJson } from "@/lib/api";
 import { isLikelyBuyer, pendingRows, splitRows, updateRow, type Row } from "@/lib/rows";
+import { hostKey } from "@/lib/url";
 import { runPool } from "@/lib/runPool";
 import type { Candidate, EmailDraft, Lead } from "@/lib/schemas";
 import { useIsDesktop } from "@/lib/useIsDesktop";
@@ -73,9 +74,10 @@ export function BuyerFinder() {
       });
       if (!current()) return;
       done += 1;
+      const title = c.title || hostKey(c.url) || c.url;
       const next: Row = res.ok
-        ? { state: "ok", url: c.url, title: c.title, lead: res.data.lead }
-        : { state: "error", url: c.url, title: c.title, error: res.error };
+        ? { state: "ok", url: c.url, title, lead: res.data.lead }
+        : { state: "error", url: c.url, title, error: res.error };
       if (isLikelyBuyer(next)) found += 1;
       setRows((prev) => updateRow(prev, c.url, next));
       setStatus({ tone: "working", text: `Reading ${done} of ${candidates.length} buyer sites…` });
@@ -99,6 +101,7 @@ export function BuyerFinder() {
   const draftEmail = useCallback(
     async (row: Extract<Row, { state: "ok" }>) => {
       if (!searched) return;
+      const id = runId.current;
       setEmails((e) => ({ ...e, [row.url]: { state: "loading" } }));
       const res = await postJson<{ draft: EmailDraft }>("/api/email", {
         url: row.url,
@@ -108,6 +111,8 @@ export function BuyerFinder() {
         pitch: searched.pitch,
         buyer: { company: row.lead.company, sells: row.lead.sells },
       });
+      // A new search started while this draft was loading: drop the stale result.
+      if (runId.current !== id) return;
       setEmails((e) => ({
         ...e,
         [row.url]: res.ok
@@ -133,7 +138,8 @@ export function BuyerFinder() {
 
   const panel = selected && emails[selected.url] && (
     <EmailPanel
-      buyerName={selected.lead.company ?? selected.title}
+      key={selected.url}
+      buyerName={selected.lead.company || selected.title}
       buyerEmail={selected.lead.email}
       email={emails[selected.url]}
       onRetry={() => void draftEmail(selected)}

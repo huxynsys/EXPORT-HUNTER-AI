@@ -7,6 +7,7 @@ vi.mock("@/lib/olostep", () => ({ extractJson, searchWeb: vi.fn() }));
 vi.mock("@/lib/db", () => ({ saveLead, saveSearch: vi.fn() }));
 
 import { leadExtractSchema } from "@/lib/schemas";
+import { resetRateLimits } from "@/lib/rateLimit";
 import { POST } from "./route";
 
 const post = (body: unknown) =>
@@ -21,6 +22,7 @@ const post = (body: unknown) =>
 const valid = { url: "https://tm-textil.de/en", product: "cotton bed linen", country: "Germany" };
 
 beforeEach(() => {
+  resetRateLimits();
   extractJson.mockReset();
   saveLead.mockReset().mockResolvedValue(true);
   vi.spyOn(console, "error").mockImplementation(() => {});

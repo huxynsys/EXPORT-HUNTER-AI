@@ -70,8 +70,8 @@ export function EmailPanel({
             <div className="mt-5 rounded-2xl bg-bg p-4">
               <p className="text-sm font-medium text-ink">Facts used from their site</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-                {email.draft.hooks.map((hook) => (
-                  <li key={hook}>{hook}</li>
+                {email.draft.hooks.map((hook, i) => (
+                  <li key={`${i}-${hook}`}>{hook}</li>
                 ))}
               </ul>
             </div>

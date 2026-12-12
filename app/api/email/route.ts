@@ -1,11 +1,13 @@
 import { buildEmailPrompt, toEmailDraft } from "@/lib/email";
 import { logError, readJson } from "@/lib/log";
+import { allow, tooMany } from "@/lib/rateLimit";
 import { extractJson } from "@/lib/olostep";
 import { EmailInput, emailExtractSchema, firstIssue } from "@/lib/schemas";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  if (!allow("email", request)) return tooMany();
   const parsed = EmailInput.safeParse(await readJson(request));
   if (!parsed.success) {
     return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });

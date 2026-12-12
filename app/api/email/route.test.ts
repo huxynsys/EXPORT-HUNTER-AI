@@ -5,6 +5,7 @@ const extractJson = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/olostep", () => ({ extractJson, searchWeb: vi.fn() }));
 
 import { emailExtractSchema } from "@/lib/schemas";
+import { resetRateLimits } from "@/lib/rateLimit";
 import { POST } from "./route";
 
 const post = (body: unknown) =>
@@ -26,6 +27,7 @@ const valid = {
 };
 
 beforeEach(() => {
+  resetRateLimits();
   extractJson.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
