@@ -3,8 +3,20 @@ import { describe, expect, it } from "vitest";
 import Home from "./page";
 
 describe("Home page", () => {
-  it("renders the app name", () => {
+  it("renders the hero heading inside the main landmark", () => {
     render(<Home />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("ExportHunter AI");
+    const main = screen.getByRole("main");
+    expect(main).toContainElement(screen.getByRole("heading", { level: 1 }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/foreign buyers/i);
+  });
+
+  it("renders the site header with main navigation", () => {
+    render(<Home />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(nav).toHaveTextContent("Find buyers");
+    expect(screen.getByRole("link", { name: "Powered by Olostep" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
   });
 });
