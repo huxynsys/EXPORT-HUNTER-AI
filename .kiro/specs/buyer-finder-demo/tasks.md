@@ -70,7 +70,7 @@ Budget: about 4 hours of required tasks (10-15 minutes each), leaving buffer and
 
 - [x] 14. Checkpoint: live local run
   - One real search (for example cotton bed linen, Germany), fix any real-data issues, `npm test` and `npm run build` pass
-  - _Requirements: 2, 3, 4_
+  - _Requirements: 2.1, 2.2, 3.1, 3.2, 3.5, 4.1, 4.2_
 
 - [x] 15. Supabase saving
   - Needs you: create a Supabase project, run supabase/schema.sql, put SUPABASE_URL and SUPABASE_ANON_KEY in .env
@@ -88,7 +88,7 @@ Budget: about 4 hours of required tasks (10-15 minutes each), leaving buffer and
 
 - [x] 18. Final checkpoint: reviewer agent pass and fixes
   - Run the reviewer agent, fix the "must fix" items, run tests and build, then redeploy
-  - _Requirements: 5, 7_
+  - _Requirements: 5.1, 5.2, 5.3, 7.1, 7.2_
 
 - [x]* 19. Prefill from your website URL
   - Scrape the exporter site with llmExtract (products, certifications, MOQ) to fill the form. Tests: mocked route and form prefill
