@@ -50,6 +50,57 @@ describe("SearchForm", () => {
     expect(screen.getByLabelText("Target country")).toHaveValue("Germany");
   });
 
+  it("fills company, product and pitch from the exporter's website", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({
+        profile: { company: "Lahore Linen Co", product: "Cotton bed linen", pitch: "MOQ 500 sets" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SearchForm onSubmit={() => {}} />);
+    await userEvent.type(screen.getByLabelText(/Your website/), "lahorelinen.com");
+    await userEvent.click(screen.getByRole("button", { name: "Read my site" }));
+    expect(await screen.findByText(/Filled from your site/)).toBeInTheDocument();
+    expect(screen.getByLabelText("What do you export?")).toHaveValue("Cotton bed linen");
+    expect(screen.getByLabelText(/Your company/)).toHaveValue("Lahore Linen Co");
+    expect(screen.getByLabelText(/Your pitch/)).toHaveValue("MOQ 500 sets");
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({
+      url: "https://lahorelinen.com",
+    });
+    vi.unstubAllGlobals();
+  });
+
+  it("reads the site on Enter without submitting the search", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json(
+            { error: "Could not read your site. Fill in the fields yourself." },
+            { status: 502 },
+          ),
+        ),
+    );
+    const onSubmit = vi.fn();
+    render(<SearchForm onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByLabelText(/Your website/), "a.com{Enter}");
+    expect(await screen.findByText(/Could not read your site/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("rejects a non-public website without calling the API", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SearchForm onSubmit={() => {}} />);
+    await userEvent.type(screen.getByLabelText(/Your website/), "localhost");
+    await userEvent.click(screen.getByRole("button", { name: "Read my site" }));
+    expect(screen.getByText(/Enter a public website/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
   it("disables submit while the agent runs", () => {
     render(<SearchForm onSubmit={() => {}} disabled />);
     expect(screen.getByRole("button", { name: "Agent working…" })).toBeDisabled();

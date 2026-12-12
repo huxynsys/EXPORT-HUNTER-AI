@@ -1,7 +1,10 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { postJson } from "@/lib/api";
+import { normaliseWebsite, type Profile } from "@/lib/profile";
 import { SearchInput } from "@/lib/schemas";
+import { isPublicHttpUrl } from "@/lib/url";
 
 export type SearchValues = { product: string; country: string; company: string; pitch: string };
 type Field = keyof SearchValues;
@@ -30,6 +33,37 @@ export function SearchForm({
     pitch: "",
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [website, setWebsite] = useState("");
+  const [site, setSite] = useState<{ state: "idle" | "reading" | "done" | "error"; text: string }>({
+    state: "idle",
+    text: "",
+  });
+
+  async function readSite() {
+    const url = normaliseWebsite(website);
+    if (!isPublicHttpUrl(url)) {
+      setSite({ state: "error", text: "Enter a public website, for example lahorelinen.com" });
+      return;
+    }
+    setSite({ state: "reading", text: "Reading your site with Olostep…" });
+    const res = await postJson<{ profile: Profile }>("/api/profile", { url });
+    if (!res.ok) {
+      setSite({ state: "error", text: res.error });
+      return;
+    }
+    const { company, product, pitch } = res.data.profile;
+    setValues((v) => ({
+      ...v,
+      company: company || v.company,
+      product: product || v.product,
+      pitch: pitch || v.pitch,
+    }));
+    setErrors({});
+    setSite({
+      state: "done",
+      text: "Filled from your site. Check the fields, then add a country.",
+    });
+  }
 
   const set = (field: Field) => (value: string) => {
     setValues((v) => ({ ...v, [field]: value }));
@@ -90,6 +124,45 @@ export function SearchForm({
       aria-label="Find buyers"
       className="rounded-3xl border border-line bg-surface p-5 sm:p-6"
     >
+      <div className="mb-5 border-b border-line pb-5">
+        <label htmlFor={`${id}-website`} className="text-sm font-medium text-ink">
+          Your website <span className="font-normal text-muted">(optional, fills the form)</span>
+        </label>
+        <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+          <input
+            id={`${id}-website`}
+            name="website"
+            inputMode="url"
+            autoComplete="url"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void readSite();
+              }
+            }}
+            placeholder="e.g. lahorelinen.com"
+            aria-describedby={site.text ? `${id}-website-status` : undefined}
+            className={`${inputClass} mt-0`}
+          />
+          <button
+            type="button"
+            onClick={() => void readSite()}
+            disabled={disabled || site.state === "reading" || !website.trim()}
+            className="h-12 shrink-0 rounded-full border border-ink px-5 text-sm font-medium text-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {site.state === "reading" ? "Reading…" : "Read my site"}
+          </button>
+        </div>
+        <p
+          id={`${id}-website-status`}
+          role="status"
+          className={`mt-1 text-sm ${site.state === "error" ? "text-accent-strong" : "text-muted"}`}
+        >
+          {site.text}
+        </p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {field("product", "What do you export?", { placeholder: "e.g. 100% cotton bed linen" })}
         {field("country", "Target country", { placeholder: "e.g. Germany" })}

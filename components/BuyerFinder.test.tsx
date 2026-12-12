@@ -169,7 +169,7 @@ describe("BuyerFinder", () => {
     });
     render(<BuyerFinder />);
     await search();
-    expect(await screen.findByRole("status")).toHaveTextContent("Search service failed, try again");
+    expect(await screen.findByText("Search service failed, try again")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Find buyers" })).toBeEnabled();
   });
 });
