@@ -1,0 +1,156 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold Next.js 16 app into this repo": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108348180
+      },
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108404463
+      },
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108751512
+      }
+    ],
+    "2. Design tokens, font and page shell": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108348486
+      },
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108758870
+      },
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108901817
+      }
+    ],
+    "3. Input schemas and URL guard": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108348629
+      },
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108905874
+      }
+    ],
+    "4. Olostep client and search logic": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108348778
+      }
+    ],
+    "5. POST /api/search route": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349192
+      }
+    ],
+    "6. Lead extraction logic": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349340
+      }
+    ],
+    "7. POST /api/enrich route": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349469
+      }
+    ],
+    "8. SearchForm component": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349582
+      }
+    ],
+    "9. BuyerCard and BuyerList components": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349735
+      }
+    ],
+    "10. Agent loop on the page": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349835
+      }
+    ],
+    "11. Email drafting: logic and POST /api/email": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108349951
+      }
+    ],
+    "12. EmailPanel component and selection wiring": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350071
+      }
+    ],
+    "13. Responsive layout and empty/error states": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350189
+      }
+    ],
+    "14. Checkpoint: live local run": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350303
+      }
+    ],
+    "15. Supabase saving": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350429
+      }
+    ],
+    "16. README and repo polish": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350552
+      }
+    ],
+    "17. Deploy to Vercel (ask before deploying)": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350669
+      }
+    ],
+    "18. Final checkpoint: reviewer agent pass and fixes": [
+      {
+        "executionId": "509d0e41-0bad-48f1-bea5-ec0511d116b2",
+        "chatSessionId": "sess_e0976121-d13a-49c2-982c-5d299cab8e92",
+        "timestamp": 1797108350794
+      }
+    ]
+  }
+}
